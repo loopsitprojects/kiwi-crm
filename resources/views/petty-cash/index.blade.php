@@ -220,7 +220,13 @@
                 <tbody class="divide-y divide-gray-100 text-sm">
                     @forelse($pettyCashes as $pc)
                         <tr class="hover:bg-gray-50/60 transition-colors whitespace-nowrap">
-                            <td class="py-4 px-6 font-mono font-bold text-gray-900">{{ $pc->reference_number }}</td>
+                            <td class="py-4 px-6 font-mono font-bold text-gray-900">
+                                @if($pc->reference_number)
+                                    {{ $pc->reference_number }}
+                                @else
+                                    <span class="font-sans text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Pending</span>
+                                @endif
+                            </td>
                             <td class="py-4 px-6 font-medium text-gray-800">{{ $pc->user->name ?? '-' }}</td>
                             <td class="py-4 px-6 text-gray-600">{{ $pc->department ?: '-' }}</td>
                             <td class="py-4 px-6 text-gray-600">{{ $pc->hod->name ?? 'Not Assigned' }}</td>
@@ -297,7 +303,7 @@
                                         <i class="fas fa-eye mr-1"></i> Details
                                     </button>
                                     @if(auth()->user()->hasAdminPrivileges() && !in_array($pc->status, ['rejected_by_hod', 'rejected_by_super_admin', 'rejected_by_management', 'settled']))
-                                        <form action="{{ route('petty-cash.notify-sign', $pc) }}" method="POST" class="inline-block" onsubmit="return confirmNotifySignVoucher(event, this, '{{ $pc->reference_number }}', '{{ addslashes($pc->user->name ?? 'Staff') }}');">
+                                        <form action="{{ route('petty-cash.notify-sign', $pc) }}" method="POST" class="inline-block" onsubmit="return confirmNotifySignVoucher(event, this, '{{ $pc->display_reference }}', '{{ addslashes($pc->user->name ?? 'Staff') }}');">
                                             @csrf
                                             <button type="submit"
                                                 class="px-2.5 py-1.5 bg-amber-500 text-white text-xs font-semibold rounded-lg hover:bg-amber-600 transition-colors inline-flex items-center whitespace-nowrap shadow-sm" title="Notify {{ $pc->user->name ?? 'Staff' }} to come to Finance to sign the voucher">
@@ -335,22 +341,22 @@
 
                                     @if(auth()->user()->hasAdminPrivileges())
                                         @if($pc->status === 'pending_management')
-                                            <button onclick="openManagementApproveModal({{ $pc->id }}, '{{ $pc->reference_number }}', '{{ addslashes($pc->user->name ?? 'Staff') }}', '{{ number_format($pc->total_amount, 2) }}', '{{ addslashes($pc->management_notes ?? '') }}')"
+                                            <button onclick="openManagementApproveModal({{ $pc->id }}, '{{ $pc->display_reference }}', '{{ addslashes($pc->user->name ?? 'Staff') }}', '{{ number_format($pc->total_amount, 2) }}', '{{ addslashes($pc->management_notes ?? '') }}')"
                                                 class="px-2.5 py-1.5 bg-green-600 text-white text-xs font-bold rounded-lg hover:bg-green-700 transition-colors inline-flex items-center shadow-sm whitespace-nowrap">
                                                 <i class="fas fa-check mr-1"></i> Approve
                                             </button>
-                                            <button onclick="openManagementRejectModal({{ $pc->id }}, '{{ $pc->reference_number }}', '{{ addslashes($pc->user->name ?? 'Staff') }}', '{{ number_format($pc->total_amount, 2) }}')"
+                                            <button onclick="openManagementRejectModal({{ $pc->id }}, '{{ $pc->display_reference }}', '{{ addslashes($pc->user->name ?? 'Staff') }}', '{{ number_format($pc->total_amount, 2) }}')"
                                                 class="px-2.5 py-1.5 bg-rose-600 text-white text-xs font-bold rounded-lg hover:bg-rose-700 transition-colors inline-flex items-center shadow-sm whitespace-nowrap">
                                                 <i class="fas fa-times mr-1"></i> Reject
                                             </button>
                                         @elseif(auth()->user()->isFinanceAdmin())
                                             @if(!in_array($pc->status, ['approved', 'settled', 'rejected_by_management']))
-                                                <button onclick="openAdminApproveModal({{ $pc->id }}, '{{ $pc->reference_number }}', '{{ addslashes($pc->user->name ?? 'Staff') }}', {{ $pc->isIOU() ? 'true' : 'false' }}, '{{ $pc->status }}', {{ $pc->total_amount }})"
+                                                <button onclick="openAdminApproveModal({{ $pc->id }}, '{{ $pc->display_reference }}', '{{ addslashes($pc->user->name ?? 'Staff') }}', {{ $pc->isIOU() ? 'true' : 'false' }}, '{{ $pc->status }}', {{ $pc->total_amount }})"
                                                     class="px-2.5 py-1.5 bg-brand-pink text-white text-xs font-semibold rounded-lg hover:bg-brand-purple transition-colors inline-flex items-center whitespace-nowrap">
                                                     <i class="fas fa-check-double mr-1"></i> {{ $pc->status === 'pending_settlement' ? 'Approve Settlement' : 'Approve' }}
                                                 </button>
                                                 @if(empty($pc->management_approved_at))
-                                                    <button onclick="openSendToManagementModal({{ $pc->id }}, '{{ $pc->reference_number }}', '{{ addslashes($pc->user->name ?? 'Staff') }}', '{{ number_format($pc->total_amount, 2) }}')"
+                                                    <button onclick="openSendToManagementModal({{ $pc->id }}, '{{ $pc->display_reference }}', '{{ addslashes($pc->user->name ?? 'Staff') }}', '{{ number_format($pc->total_amount, 2) }}')"
                                                         class="px-2.5 py-1.5 bg-purple-600 text-white text-xs font-semibold rounded-lg hover:bg-purple-700 transition-colors inline-flex items-center whitespace-nowrap shadow-sm" title="Send Approval Request to Management">
                                                         <i class="fas fa-paper-plane mr-1"></i> To Management
                                                     </button>
@@ -370,7 +376,7 @@
                                             class="px-2.5 py-1.5 bg-amber-600 text-white text-xs font-semibold rounded-lg hover:bg-amber-700 transition-colors inline-flex items-center shadow-sm" title="Edit Request">
                                             <i class="fas fa-edit mr-1"></i> Edit
                                         </button>
-                                        <form action="{{ route('petty-cash.destroy', $pc) }}" method="POST" class="inline-block" onsubmit="return confirmDeletePettyCash(event, this, '{{ $pc->reference_number }}');">
+                                        <form action="{{ route('petty-cash.destroy', $pc) }}" method="POST" class="inline-block" onsubmit="return confirmDeletePettyCash(event, this, '{{ $pc->display_reference }}');">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"
@@ -409,9 +415,15 @@
                     <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-gray-100">
                         <div>
                             <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-0.5">Reference</span>
-                            <span class="font-mono text-xs font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded-md border border-gray-200/60 inline-block">
-                                {{ $pc->reference_number }}
-                            </span>
+                            @if($pc->reference_number)
+                                <span class="font-mono text-xs font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded-md border border-gray-200/60 inline-block">
+                                    {{ $pc->reference_number }}
+                                </span>
+                            @else
+                                <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200 inline-block">
+                                    Pending Finance Approval
+                                </span>
+                            @endif
                         </div>
                         <div>
                             @if($pc->status === 'pending_hod')
@@ -514,7 +526,7 @@
                             <i class="fas fa-eye mr-1"></i> Details
                         </button>
                         @if(auth()->user()->hasAdminPrivileges() && !in_array($pc->status, ['rejected_by_hod', 'rejected_by_super_admin', 'rejected_by_management', 'settled']))
-                            <form action="{{ route('petty-cash.notify-sign', $pc) }}" method="POST" class="inline-block" onsubmit="return confirmNotifySignVoucher(event, this, '{{ $pc->reference_number }}', '{{ addslashes($pc->user->name ?? 'Staff') }}');">
+                            <form action="{{ route('petty-cash.notify-sign', $pc) }}" method="POST" class="inline-block" onsubmit="return confirmNotifySignVoucher(event, this, '{{ $pc->display_reference }}', '{{ addslashes($pc->user->name ?? 'Staff') }}');">
                                 @csrf
                                 <button type="submit"
                                     class="px-2.5 py-1.5 bg-amber-500 text-white text-xs font-semibold rounded-lg hover:bg-amber-600 transition-colors inline-flex items-center shadow-sm" title="Notify {{ $pc->user->name ?? 'Staff' }} to come to Finance to sign the voucher">
@@ -552,22 +564,22 @@
 
                         @if(auth()->user()->hasAdminPrivileges())
                             @if($pc->status === 'pending_management')
-                                <button onclick="openManagementApproveModal({{ $pc->id }}, '{{ $pc->reference_number }}', '{{ addslashes($pc->user->name ?? 'Staff') }}', '{{ number_format($pc->total_amount, 2) }}', '{{ addslashes($pc->management_notes ?? '') }}')"
+                                <button onclick="openManagementApproveModal({{ $pc->id }}, '{{ $pc->display_reference }}', '{{ addslashes($pc->user->name ?? 'Staff') }}', '{{ number_format($pc->total_amount, 2) }}', '{{ addslashes($pc->management_notes ?? '') }}')"
                                     class="px-2.5 py-1.5 bg-green-600 text-white text-xs font-bold rounded-lg hover:bg-green-700 transition-colors inline-flex items-center shadow-sm">
                                     <i class="fas fa-check mr-1"></i> Approve
                                 </button>
-                                <button onclick="openManagementRejectModal({{ $pc->id }}, '{{ $pc->reference_number }}', '{{ addslashes($pc->user->name ?? 'Staff') }}', '{{ number_format($pc->total_amount, 2) }}')"
+                                <button onclick="openManagementRejectModal({{ $pc->id }}, '{{ $pc->display_reference }}', '{{ addslashes($pc->user->name ?? 'Staff') }}', '{{ number_format($pc->total_amount, 2) }}')"
                                     class="px-2.5 py-1.5 bg-rose-600 text-white text-xs font-bold rounded-lg hover:bg-rose-700 transition-colors inline-flex items-center shadow-sm">
                                     <i class="fas fa-times mr-1"></i> Reject
                                 </button>
                             @elseif(auth()->user()->isFinanceAdmin())
                                 @if(!in_array($pc->status, ['approved', 'settled', 'rejected_by_management']))
-                                    <button onclick="openAdminApproveModal({{ $pc->id }}, '{{ $pc->reference_number }}', '{{ addslashes($pc->user->name ?? 'Staff') }}', {{ $pc->isIOU() ? 'true' : 'false' }}, '{{ $pc->status }}', {{ $pc->total_amount }})"
+                                    <button onclick="openAdminApproveModal({{ $pc->id }}, '{{ $pc->display_reference }}', '{{ addslashes($pc->user->name ?? 'Staff') }}', {{ $pc->isIOU() ? 'true' : 'false' }}, '{{ $pc->status }}', {{ $pc->total_amount }})"
                                         class="px-2.5 py-1.5 bg-brand-pink text-white text-xs font-semibold rounded-lg hover:bg-brand-purple transition-colors inline-flex items-center">
                                         <i class="fas fa-check-double mr-1"></i> {{ $pc->status === 'pending_settlement' ? 'Approve Settlement' : 'Approve' }}
                                     </button>
                                     @if(empty($pc->management_approved_at))
-                                        <button onclick="openSendToManagementModal({{ $pc->id }}, '{{ $pc->reference_number }}', '{{ addslashes($pc->user->name ?? 'Staff') }}', '{{ number_format($pc->total_amount, 2) }}')"
+                                        <button onclick="openSendToManagementModal({{ $pc->id }}, '{{ $pc->display_reference }}', '{{ addslashes($pc->user->name ?? 'Staff') }}', '{{ number_format($pc->total_amount, 2) }}')"
                                             class="px-2.5 py-1.5 bg-purple-600 text-white text-xs font-semibold rounded-lg hover:bg-purple-700 transition-colors inline-flex items-center shadow-sm" title="Send Approval Request to Management">
                                             <i class="fas fa-paper-plane mr-1"></i> To Management
                                         </button>
@@ -587,7 +599,7 @@
                                 class="px-2.5 py-1.5 bg-amber-600 text-white text-xs font-semibold rounded-lg hover:bg-amber-700 transition-colors inline-flex items-center shadow-sm" title="Edit Request">
                                 <i class="fas fa-edit mr-1"></i> Edit
                             </button>
-                            <form action="{{ route('petty-cash.destroy', $pc) }}" method="POST" class="inline-block" onsubmit="return confirmDeletePettyCash(event, this, '{{ $pc->reference_number }}');">
+                            <form action="{{ route('petty-cash.destroy', $pc) }}" method="POST" class="inline-block" onsubmit="return confirmDeletePettyCash(event, this, '{{ $pc->display_reference }}');">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit"
@@ -2302,7 +2314,8 @@
                     const baseUrl = "{{ url('/') }}";
                     const createdOrIssuedDate = formatDateStr(pc.created_at);
                     const settledDateDisplay = pc.settled_at ? formatDateStr(pc.settled_at) : (pc.status === 'settled' ? 'Settled' : 'Not Settled');
-                    document.getElementById('modalRef').innerHTML = `<i class="fas fa-info-circle text-brand-blue mr-2"></i> Request: ${pc.reference_number}`;
+                    const refDisplay = pc.reference_number || ('Pending Finance Approval (#' + pc.id + ')');
+                    document.getElementById('modalRef').innerHTML = `<i class="fas fa-info-circle text-brand-blue mr-2"></i> Request: ${refDisplay}`;
                     
                     let itemsHtml = pc.items.map(item => `
                         <tr class="border-b border-gray-100 text-sm">
@@ -2731,9 +2744,10 @@
                 if (data.success) {
                     const pc = data.pettyCash;
                     document.getElementById('editPettyCashForm').action = "{{ route('petty-cash.index') }}/" + id;
-                    document.getElementById('editModalRef').innerHTML = `<i class="fas fa-edit text-amber-600 mr-2"></i> Edit Petty Cash Request: ${pc.reference_number}`;
+                    const refDisplay = pc.reference_number || ('Pending Finance Approval (#' + pc.id + ')');
+                    document.getElementById('editModalRef').innerHTML = `<i class="fas fa-edit text-amber-600 mr-2"></i> Edit Petty Cash Request: ${refDisplay}`;
                     document.getElementById('editRequesterName').textContent = pc.user ? pc.user.name : 'Staff';
-                    document.getElementById('editRefDisplay').textContent = pc.reference_number;
+                    document.getElementById('editRefDisplay').textContent = refDisplay;
 
                     const hodSelect = document.getElementById('editHodId');
                     if (hodSelect) hodSelect.value = pc.hod_id;
@@ -2831,7 +2845,7 @@
             setTimeout(function() {
                 openAdminApproveModal(
                     {{ $autoPc->id }},
-                    '{{ $autoPc->reference_number }}',
+                    '{{ $autoPc->display_reference }}',
                     '{{ addslashes($autoPc->user->name ?? "Staff") }}',
                     {{ $autoPc->isIOU() ? 'true' : 'false' }},
                     '{{ $autoPc->status }}',
@@ -2863,7 +2877,7 @@
             setTimeout(function() {
                 openManagementApproveModal(
                     {{ $mgmtApprovePc->id }},
-                    '{{ $mgmtApprovePc->reference_number }}',
+                    '{{ $mgmtApprovePc->display_reference }}',
                     '{{ addslashes($mgmtApprovePc->user->name ?? "Staff") }}',
                     '{{ number_format($mgmtApprovePc->total_amount, 2) }}',
                     '{{ addslashes($mgmtApprovePc->management_notes ?? "") }}'
@@ -2878,7 +2892,7 @@
             setTimeout(function() {
                 openManagementRejectModal(
                     {{ $mgmtRejectPc->id }},
-                    '{{ $mgmtRejectPc->reference_number }}',
+                    '{{ $mgmtRejectPc->display_reference }}',
                     '{{ addslashes($mgmtRejectPc->user->name ?? "Staff") }}',
                     '{{ number_format($mgmtRejectPc->total_amount, 2) }}'
                 );

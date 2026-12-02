@@ -183,12 +183,27 @@ class PettyCashRequest extends Model
         return $this->belongsTo(User::class, 'management_approved_by');
     }
 
-    public static function generateReferenceNumber()
+    public static function generateReferenceNumber(?int $year = null): string
     {
-        $year = date('Y');
-        $last = self::whereYear('created_at', $year)->orderBy('id', 'desc')->first();
+        $year = $year ?? now()->year;
+        $prefix = "PC-{$year}-";
+
+        $last = self::whereNotNull('reference_number')
+            ->where('reference_number', 'like', $prefix . '%')
+            ->orderBy('reference_number', 'desc')
+            ->first();
+
         $sequence = $last ? ((int) substr($last->reference_number, -4)) + 1 : 1;
-        return 'PC-' . $year . '-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
+
+        return $prefix . str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Get the petty cash reference number, or a readable placeholder while pending Finance approval.
+     */
+    public function getDisplayReferenceAttribute(): string
+    {
+        return $this->reference_number ?: ('Pending (#' . $this->id . ')');
     }
 
     /**
