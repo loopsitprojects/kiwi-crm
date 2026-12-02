@@ -143,7 +143,7 @@
                         <p>{{ \App\Models\Setting::get('company_address_2') }}</p>
                         <p>Tel: {{ \App\Models\Setting::get('company_phone') }}</p>
                         <p>Web: {{ \App\Models\Setting::get('company_web') }}</p>
-                        <p class="mt-2 text-xs text-gray-500">VAT REG No: {{ \App\Models\Setting::get('company_vat') }}</p>
+                        <p class="mt-2 text-xs text-gray-500">TIN No: {{ \App\Models\Setting::get('company_vat') }}</p>
                     </div>
                 </div>
 
