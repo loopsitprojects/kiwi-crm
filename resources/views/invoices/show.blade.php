@@ -289,7 +289,7 @@
                     </div>
                     <div class="text-[13px] text-black mt-2">
                         <ul class="list-disc pl-5 space-y-1">
-                            <li>Cheques to be drawn in favour of "Loops Digital Private Limited"</li>
+                            <li>Cheques to be drawn in favour of "Creative Kiwi Private Limited"</li>
                             <li>All relevant Government taxes will be applicable</li>
                         </ul>
                     </div>
@@ -318,7 +318,7 @@
                 </div>
                 <div class="text-[13px] text-black mt-2">
                     <ul class="list-disc pl-5 space-y-1">
-                        <li>Cheques to be drawn in favour of "Loops Digital Private Limited"</li>
+                        <li>Cheques to be drawn in favour of "Creative Kiwi Private Limited"</li>
                         <li>All relevant Government taxes will be applicable</li>
                     </ul>
                 </div>

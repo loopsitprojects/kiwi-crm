@@ -238,7 +238,7 @@
                             <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Terms & Conditions</h4>
                             <div class="text-xs text-gray-600 space-y-2">
                                 <ul class="list-disc pl-5 space-y-1 mt-2 text-gray-500">
-                                    <li>Cheques to be drawn in favour of "Loops Digital Private Limited"</li>
+                                    <li>Cheques to be drawn in favour of "Creative Kiwi Private Limited"</li>
                                     <li>All relevant Government taxes will be applicable</li>
                                     @if($estimate->terms)
                                         @foreach(explode(', ', $estimate->terms) as $term)

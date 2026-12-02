@@ -30,7 +30,7 @@ class SystemSettingsSeeder extends Seeder
         SeniorManager::create(['name' => 'Manager B']);
 
         // Standard Terms
-        StandardTerm::create(['content' => 'Cheques to be drawn in favour of "Loops Digital Private Limited"']);
+        StandardTerm::create(['content' => 'Cheques to be drawn in favour of "Creative Kiwi Private Limited"']);
         StandardTerm::create(['content' => 'Account: Loops Digital (Pvt) Ltd, 039010231847, HNB Bambalapitiya.']);
     }
 }
