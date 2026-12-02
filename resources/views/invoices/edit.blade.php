@@ -460,7 +460,7 @@
                                         <input type="text" name="invoice_number" id="invoice_number_input"
                                             value="{{ old('invoice_number', $invoice->invoice_number) }}" required data-required="true"
                                             class="w-full pl-8 rounded-md border-gray-300 focus:border-brand-blue focus:ring-brand-blue text-sm py-2 font-mono font-bold text-gray-900 shadow-sm"
-                                            placeholder="E.g. 26SEP_LDSL_00233">
+                                            placeholder="E.g. 26SEP_CKSL_00233">
                                     </div>
                                     @error('invoice_number')
                                         <p class="text-red-500 text-xs mt-1 font-semibold">{{ $message }}</p>

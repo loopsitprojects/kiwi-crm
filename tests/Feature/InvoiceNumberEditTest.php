@@ -60,7 +60,7 @@ class InvoiceNumberEditTest extends TestCase
         $this->invoice = Invoice::create([
             'quotation_id' => $estimate->id,
             'customer_id' => $this->customer->id,
-            'invoice_number' => '26OCT_LDSL_00233',
+            'invoice_number' => '26OCT_CKSL_00233',
             'brand_name' => 'KIRIN',
             'date' => '2026-09-30',
             'due_date' => '2026-10-30',
@@ -90,7 +90,7 @@ class InvoiceNumberEditTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('name="invoice_number"', false);
-        $response->assertSee('value="26OCT_LDSL_00233"', false);
+        $response->assertSee('value="26OCT_CKSL_00233"', false);
         $response->assertSee('IT &amp; Finance Admin Only', false);
     }
 
@@ -100,7 +100,7 @@ class InvoiceNumberEditTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('name="invoice_number"', false);
-        $response->assertSee('value="26OCT_LDSL_00233"', false);
+        $response->assertSee('value="26OCT_CKSL_00233"', false);
     }
 
     public function test_management_sees_readonly_invoice_number(): void
@@ -117,7 +117,7 @@ class InvoiceNumberEditTest extends TestCase
         $payload = [
             'customer_id' => $this->customer->id,
             'brand_name' => 'KIRIN',
-            'invoice_number' => '26SEP_LDSL_00233',
+            'invoice_number' => '26SEP_CKSL_00233',
             'date' => '2026-09-30',
             'currency' => 'LKR',
             'items' => [
@@ -137,7 +137,7 @@ class InvoiceNumberEditTest extends TestCase
         $response->assertRedirect(route('invoices.index'));
         $this->assertDatabaseHas('invoices', [
             'id' => $this->invoice->id,
-            'invoice_number' => '26SEP_LDSL_00233',
+            'invoice_number' => '26SEP_CKSL_00233',
         ]);
     }
 
@@ -146,7 +146,7 @@ class InvoiceNumberEditTest extends TestCase
         $payload = [
             'customer_id' => $this->customer->id,
             'brand_name' => 'KIRIN',
-            'invoice_number' => '26SEP_LDSL_00234',
+            'invoice_number' => '26SEP_CKSL_00234',
             'date' => '2026-09-30',
             'currency' => 'LKR',
             'items' => [
@@ -166,7 +166,7 @@ class InvoiceNumberEditTest extends TestCase
         $response->assertRedirect(route('invoices.index'));
         $this->assertDatabaseHas('invoices', [
             'id' => $this->invoice->id,
-            'invoice_number' => '26SEP_LDSL_00234',
+            'invoice_number' => '26SEP_CKSL_00234',
         ]);
     }
 
@@ -196,7 +196,7 @@ class InvoiceNumberEditTest extends TestCase
         // Original invoice number remains untouched!
         $this->assertDatabaseHas('invoices', [
             'id' => $this->invoice->id,
-            'invoice_number' => '26OCT_LDSL_00233',
+            'invoice_number' => '26OCT_CKSL_00233',
         ]);
     }
 
@@ -205,7 +205,7 @@ class InvoiceNumberEditTest extends TestCase
         // Another invoice exists
         Invoice::create([
             'customer_id' => $this->customer->id,
-            'invoice_number' => '26SEP_LDSL_00001',
+            'invoice_number' => '26SEP_CKSL_00001',
             'brand_name' => 'KIRIN',
             'date' => '2026-09-30',
             'due_date' => '2026-10-30',
@@ -217,7 +217,7 @@ class InvoiceNumberEditTest extends TestCase
         $payload = [
             'customer_id' => $this->customer->id,
             'brand_name' => 'KIRIN',
-            'invoice_number' => '26SEP_LDSL_00001', // Already taken!
+            'invoice_number' => '26SEP_CKSL_00001', // Already taken!
             'date' => '2026-09-30',
             'currency' => 'LKR',
             'items' => [
@@ -237,7 +237,17 @@ class InvoiceNumberEditTest extends TestCase
         $response->assertSessionHasErrors(['invoice_number']);
         $this->assertDatabaseHas('invoices', [
             'id' => $this->invoice->id,
-            'invoice_number' => '26OCT_LDSL_00233',
+            'invoice_number' => '26OCT_CKSL_00233',
         ]);
+    }
+
+    public function test_generate_invoice_number_uses_cksl_sequence(): void
+    {
+        $next = Invoice::generateInvoiceNumber(\Carbon\Carbon::create(2026, 12, 2));
+        $this->assertEquals('26DEC_CKSL_00234', $next);
+
+        Invoice::query()->delete();
+        $first = Invoice::generateInvoiceNumber(\Carbon\Carbon::create(2026, 12, 2));
+        $this->assertEquals('26DEC_CKSL_00001', $first);
     }
 }

@@ -101,7 +101,7 @@ class InvoiceRevertTest extends TestCase
         $this->invoice = Invoice::create([
             'quotation_id' => $this->estimate->id,
             'customer_id' => $this->customer->id,
-            'invoice_number' => '26OCT_LDSL_00001',
+            'invoice_number' => '26OCT_CKSL_00001',
             'date' => '2026-10-13',
             'due_date' => '2026-11-13',
             'total_amount' => 100000,
@@ -156,7 +156,7 @@ class InvoiceRevertTest extends TestCase
 
         // Activity log recorded
         $this->assertDatabaseHas('activities', [
-            'description' => "Reverted invoice 26OCT_LDSL_00001 to Ready to Invoice state",
+            'description' => "Reverted invoice 26OCT_CKSL_00001 to Ready to Invoice state",
         ]);
     }
 
@@ -197,7 +197,7 @@ class InvoiceRevertTest extends TestCase
 
         // Activity log recorded
         $this->assertDatabaseHas('activities', [
-            'description' => "Reverted invoice 26OCT_LDSL_00001 to Estimate (Draft) state",
+            'description' => "Reverted invoice 26OCT_CKSL_00001 to Estimate (Draft) state",
         ]);
     }
 

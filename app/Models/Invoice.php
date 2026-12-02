@@ -95,4 +95,24 @@ class Invoice extends Model
     {
         return $this->currency ?: ($this->estimate->deal->currency ?? ($this->estimate->currency ?? 'LKR'));
     }
+
+    /**
+     * Generate the next invoice number in the format YYMMM_CKSL_XXXXX.
+     */
+    public static function generateInvoiceNumber(?\Carbon\CarbonInterface $date = null): string
+    {
+        $date = $date ?? now();
+        $prefix = strtoupper($date->format('yM')) . '_CKSL_';
+
+        $latestInvoice = self::where('invoice_number', 'LIKE', '%_CKSL_%')
+            ->orderBy('id', 'desc')
+            ->first();
+
+        $sequence = 1;
+        if ($latestInvoice && preg_match('/_CKSL_(\d+)$/', $latestInvoice->invoice_number, $matches)) {
+            $sequence = intval($matches[1]) + 1;
+        }
+
+        return $prefix . str_pad((string) $sequence, 5, '0', STR_PAD_LEFT);
+    }
 }
