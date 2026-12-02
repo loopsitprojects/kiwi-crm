@@ -243,6 +243,17 @@ class User extends Authenticatable
                $this->role === 'Finance Admin';
     }
 
+    /**
+     * Check if user is authorized to edit job numbers.
+     * Strictly permitted for IT Admin only.
+     *
+     * @return bool
+     */
+    public function canEditJobNumber(): bool
+    {
+        return $this->isITAdmin();
+    }
+
     public function deals()
     {
         return $this->belongsToMany(Deal::class, 'deal_user');

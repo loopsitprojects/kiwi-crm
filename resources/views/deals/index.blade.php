@@ -1018,6 +1018,24 @@
 
                         <!-- Right Column -->
                         <div class="space-y-4">
+                            <div id="edit_job_number_container" class="hidden">
+                                @if(auth()->check() && auth()->user()->canEditJobNumber())
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="edit_job_number" class="block text-sm font-bold text-gray-700">Job Number</label>
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-brand-purple/10 text-brand-purple border border-brand-purple/20">
+                                            <i class="fas fa-shield-alt mr-1 text-[9px]"></i> IT Admin Only
+                                        </span>
+                                    </div>
+                                    <input type="text" name="job_number" id="edit_job_number"
+                                        placeholder="e.g. CK/2026/0001"
+                                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-purple focus:border-transparent outline-none font-mono font-bold text-gray-900">
+                                @else
+                                    <label for="edit_job_number" class="block text-sm font-bold text-gray-700 mb-1">Job Number</label>
+                                    <input type="text" id="edit_job_number" readonly tabindex="-1"
+                                        class="w-full px-4 py-2 border border-gray-200 rounded-lg bg-gray-50 text-gray-500 font-mono cursor-not-allowed outline-none select-none">
+                                @endif
+                            </div>
+
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-1">Deal Owner</label>
                                 <select name="senior_manager" id="edit_senior_manager"
@@ -1182,6 +1200,18 @@
             document.getElementById('edit_winning_percentage').value = deal.winning_percentage || '';
             document.getElementById('edit_company_select').tomselect.setValue(deal.customer_id || '');
 
+            const jobNumberContainer = document.getElementById('edit_job_number_container');
+            const jobNumberInput = document.getElementById('edit_job_number');
+            if (jobNumberContainer && jobNumberInput) {
+                if (deal.job_number) {
+                    jobNumberContainer.classList.remove('hidden');
+                    jobNumberInput.value = deal.job_number;
+                } else {
+                    jobNumberContainer.classList.add('hidden');
+                    jobNumberInput.value = '';
+                }
+            }
+
             // Handle read-only mode UI
             const titleEl = document.getElementById('editDealModalTitle');
             const submitBtn = document.getElementById('editDealSubmitBtn');
@@ -1201,6 +1231,16 @@
             const inputs = form.querySelectorAll('input, select, textarea');
             inputs.forEach(input => {
                 if (input.id === 'edit_winning_percentage') return; // Always readonly
+                if (input.id === 'edit_job_number') {
+                    if (isReadOnly || !deal.job_number) {
+                        input.setAttribute('disabled', 'disabled');
+                        input.classList.add('bg-gray-50', 'cursor-not-allowed');
+                    } else if (!input.hasAttribute('readonly')) {
+                        input.removeAttribute('disabled');
+                        input.classList.remove('bg-gray-50', 'cursor-not-allowed');
+                    }
+                    return;
+                }
                 if (isReadOnly) {
                     input.setAttribute('disabled', 'disabled');
                     input.classList.add('bg-gray-50', 'cursor-not-allowed');

@@ -15,7 +15,7 @@ class SendWorkflowWebhookCommand extends Command
      */
     protected $signature = 'webhook:workflow-test 
                             {--deal= : Deal ID to send}
-                            {--job= : Job Number to send (e.g. LOOPS/2026/0001)}
+                            {--job= : Job Number to send (e.g. CK/2026/0001)}
                             {--all : Send all existing jobs in the CRM to the webhook}
                             {--url= : Custom webhook URL to test}';
 

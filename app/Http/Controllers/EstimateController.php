@@ -1079,10 +1079,8 @@ class EstimateController extends Controller
             ]);
 
             // Auto-generate job_number for the new deal
-            $year = date('Y');
-            $idPad = str_pad($newDeal->id, 4, '0', STR_PAD_LEFT);
             $newDeal->update([
-                'job_number' => "LOOPS/{$year}/{$idPad}"
+                'job_number' => \App\Models\Deal::generateJobNumber($newDeal->id)
             ]);
 
             // Create duplicated Estimate

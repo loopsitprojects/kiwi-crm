@@ -845,10 +845,8 @@ class InvoiceController extends Controller
                 'senior_manager' => $invoice->senior_manager ?? ($invoice->estimate->senior_manager ?? null),
             ]);
 
-            $year = date('Y');
-            $idPad = str_pad($newDeal->id, 4, '0', STR_PAD_LEFT);
             $newDeal->update([
-                'job_number' => "LOOPS/{$year}/{$idPad}"
+                'job_number' => \App\Models\Deal::generateJobNumber($newDeal->id)
             ]);
 
             // Create new Estimate

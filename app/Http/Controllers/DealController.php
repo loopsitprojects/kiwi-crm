@@ -653,10 +653,8 @@ class DealController extends Controller
             // Auto-generate Job Number if stage is 'Working on pitch' or subsequent stages and job_number is not set
             $jobIdStages = Deal::JOB_STAGES;
             if (in_array($deal->stage, $jobIdStages) && is_null($deal->job_number)) {
-                $year = date('Y');
-                $idPad = str_pad($deal->id, 4, '0', STR_PAD_LEFT);
                 $deal->update([
-                    'job_number' => "LOOPS/{$year}/{$idPad}"
+                    'job_number' => Deal::generateJobNumber($deal->id)
                 ]);
             }
 
@@ -728,7 +726,7 @@ class DealController extends Controller
         if (!$this->checkDealAccess($deal)) {
             abort(403, 'Unauthorized action.');
         }
-        $validated = $request->validate([
+        $rules = [
             'title' => 'required|string|max:255',
             'revenue' => 'required|numeric|min:0',
             'contribution' => 'required|numeric|min:0',
@@ -745,7 +743,25 @@ class DealController extends Controller
             'customer_phone' => 'nullable|string',
             'rejection_reason' => 'nullable|string',
             'senior_manager' => 'nullable|string|max:255',
-        ]);
+        ];
+
+        $canEditJobNumber = auth()->user()?->canEditJobNumber() ?? false;
+        if ($canEditJobNumber && $request->filled('job_number')) {
+            $rules['job_number'] = [
+                'required',
+                'string',
+                'max:255',
+                \Illuminate\Validation\Rule::unique('deals', 'job_number')->ignore($deal->id),
+            ];
+        }
+
+        $validated = $request->validate($rules);
+
+        if ($canEditJobNumber && $request->filled('job_number')) {
+            $validated['job_number'] = trim($validated['job_number']);
+        } else {
+            unset($validated['job_number']);
+        }
 
         $customer = \App\Models\Customer::find($validated['customer_id']);
         $validated['customer_name'] = $customer->name;
@@ -758,10 +774,8 @@ class DealController extends Controller
 
         // Auto-generate Job Number if stage is 'Working on pitch' or subsequent stages and job_number is not set
         $jobIdStages = Deal::JOB_STAGES;
-        if (in_array($validated['stage'], $jobIdStages) && is_null($deal->job_number)) {
-            $year = date('Y');
-            $idPad = str_pad($deal->id, 4, '0', STR_PAD_LEFT);
-            $validated['job_number'] = "LOOPS/{$year}/{$idPad}";
+        if (in_array($validated['stage'], $jobIdStages) && is_null($deal->job_number) && empty($validated['job_number'])) {
+            $validated['job_number'] = Deal::generateJobNumber($deal->id);
         }
 
         $stageProbs = [
@@ -779,12 +793,17 @@ class DealController extends Controller
 
         $oldStage = $deal->stage;
         $oldSeniorManager = $deal->senior_manager;
+        $oldJobNumber = $deal->job_number;
 
         $newDepartments = [];
         $newTeamMembers = [];
         \Illuminate\Support\Facades\DB::beginTransaction();
         try {
             $deal->update($validated);
+            if ($deal->wasChanged('job_number')) {
+                $oldLabel = $oldJobNumber ?: 'none';
+                $this->logAction("Updated job number from {$oldLabel} to {$deal->job_number}", $deal);
+            }
             $this->approveDealEstimates($deal);
 
             // Handle department allocations
@@ -906,9 +925,7 @@ class DealController extends Controller
             // Auto-generate Job Number if stage is 'Working on pitch' or subsequent stages
             $jobIdStages = Deal::JOB_STAGES;
             if (in_array($validated['stage'], $jobIdStages) && is_null($deal->job_number)) {
-                $year = date('Y');
-                $idPad = str_pad($deal->id, 4, '0', STR_PAD_LEFT);
-                $validated['job_number'] = "LOOPS/{$year}/{$idPad}";
+                $validated['job_number'] = Deal::generateJobNumber($deal->id);
             }
 
             $stageProbs = [

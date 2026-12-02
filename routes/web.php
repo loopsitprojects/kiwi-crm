@@ -222,6 +222,7 @@ Route::middleware(['auth'])->group(function () {
 
         // Jobs
         Route::get('/jobs', [JobController::class, 'index'])->name('jobs.index');
+        Route::patch('/jobs/{deal}/job-number', [JobController::class, 'updateJobNumber'])->name('jobs.update-job-number');
         Route::post('/jobs/{deal}/send-webhook', [JobController::class, 'sendWebhook'])->name('jobs.send-webhook');
 
         Route::post('estimates/{estimate}/accept', [EstimateController::class, 'markAsAccepted'])->name('estimates.accept');

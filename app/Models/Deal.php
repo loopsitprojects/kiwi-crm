@@ -36,13 +36,22 @@ class Deal extends Model
         'Closed Won'
     ];
 
+    /**
+     * Generate a job number in the format CK/{YEAR}/{PADDED_ID}, using the current year automatically.
+     */
+    public static function generateJobNumber(int $dealId, ?int $year = null): string
+    {
+        $year = $year ?? now()->year;
+        $idPad = str_pad((string) $dealId, 4, '0', STR_PAD_LEFT);
+
+        return "CK/{$year}/{$idPad}";
+    }
+
     protected static function booted()
     {
         static::created(function ($deal) {
             if (in_array($deal->stage, self::JOB_STAGES) && is_null($deal->job_number)) {
-                $year = date('Y');
-                $idPad = str_pad($deal->id, 4, '0', STR_PAD_LEFT);
-                $deal->job_number = "LOOPS/{$year}/{$idPad}";
+                $deal->job_number = self::generateJobNumber($deal->id);
                 $deal->saveQuietly();
 
                 app(\App\Services\WorkflowWebhookService::class)->send($deal, 'job.created');

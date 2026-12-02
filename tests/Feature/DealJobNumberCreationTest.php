@@ -48,7 +48,7 @@ class DealJobNumberCreationTest extends TestCase
 
         $year = date('Y');
         $idPad = str_pad($deal->id, 4, '0', STR_PAD_LEFT);
-        $expectedJobNumber = "LOOPS/{$year}/{$idPad}";
+        $expectedJobNumber = "CK/{$year}/{$idPad}";
 
         $this->assertNotNull($deal->job_number);
         $this->assertEquals($expectedJobNumber, $deal->job_number);
@@ -138,7 +138,7 @@ class DealJobNumberCreationTest extends TestCase
 
             $year = date('Y');
             $idPad = str_pad($deal->id, 4, '0', STR_PAD_LEFT);
-            $expectedJobNumber = "LOOPS/{$year}/{$idPad}";
+            $expectedJobNumber = "CK/{$year}/{$idPad}";
 
             $this->assertEquals($expectedJobNumber, $deal->job_number);
         }
@@ -231,7 +231,7 @@ class DealJobNumberCreationTest extends TestCase
             'revenue' => 50000,
             'pipeline' => 'Sales Pipeline',
             'stage' => 'Closed Won',
-            'job_number' => 'LOOPS/2026/0651',
+            'job_number' => 'CK/2026/0651',
             'close_date' => now()->toDateString(),
         ]);
 
@@ -242,22 +242,60 @@ class DealJobNumberCreationTest extends TestCase
             'revenue' => 70000,
             'pipeline' => 'Sales Pipeline',
             'stage' => 'Closed Won',
-            'job_number' => 'LOOPS/2026/0652',
+            'job_number' => 'CK/2026/0652',
             'close_date' => now()->toDateString(),
         ]);
 
         // Search for partial job number 0652
         $response = $this->actingAs($admin)->get(route('jobs.index', ['job_number' => '0652']));
         $response->assertStatus(200);
-        $response->assertSee('LOOPS/2026/0652');
+        $response->assertSee('CK/2026/0652');
         $response->assertSee('Project Beta');
-        $response->assertDontSee('LOOPS/2026/0651');
+        $response->assertDontSee('CK/2026/0651');
 
-        // Search for full job number LOOPS/2026/0651
-        $response2 = $this->actingAs($admin)->get(route('jobs.index', ['job_number' => 'LOOPS/2026/0651']));
+        // Search for full job number CK/2026/0651
+        $response2 = $this->actingAs($admin)->get(route('jobs.index', ['job_number' => 'CK/2026/0651']));
         $response2->assertStatus(200);
-        $response2->assertSee('LOOPS/2026/0651');
+        $response2->assertSee('CK/2026/0651');
         $response2->assertSee('Project Alpha');
-        $response2->assertDontSee('LOOPS/2026/0652');
+        $response2->assertDontSee('CK/2026/0652');
+    }
+
+    /**
+     * Test that the year segment updates automatically when the current year changes.
+     */
+    public function test_job_number_updates_year_automatically(): void
+    {
+        $user = User::factory()->create();
+        $customer = Customer::create([
+            'name' => 'Future Corp',
+            'company_name' => 'Future Corp',
+            'brand' => 'Future',
+            'email' => 'future@corp.com',
+            'phone' => '1234567890',
+            'status' => 'active'
+        ]);
+
+        $this->travelTo(\Carbon\Carbon::create(2027, 1, 15, 10, 0, 0, config('app.timezone')));
+
+        try {
+            $deal = Deal::create([
+                'title' => 'New Year Deal',
+                'customer_id' => $customer->id,
+                'user_id' => $user->id,
+                'customer_name' => $customer->name,
+                'revenue' => 100000,
+                'contribution' => 80000,
+                'currency' => 'LKR',
+                'pipeline' => 'Sales Pipeline',
+                'stage' => 'Working on pitch',
+                'close_date' => now()->toDateString(),
+            ]);
+
+            $idPad = str_pad($deal->id, 4, '0', STR_PAD_LEFT);
+            $this->assertEquals("CK/2027/{$idPad}", $deal->job_number);
+        } finally {
+            $this->travelBack();
+        }
     }
 }

@@ -2129,7 +2129,7 @@
                             <!-- CLI command hint -->
                             <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-700 flex items-center justify-between">
                                 <span><i class="fas fa-terminal mr-2 text-slate-500"></i><strong>Terminal command:</strong> <code>php artisan webhook:workflow-test</code></span>
-                                <span class="text-[11px] text-slate-400">Supports <code>--job=LOOPS/2026/0001</code> or <code>--deal=12</code></span>
+                                <span class="text-[11px] text-slate-400">Supports <code>--job=CK/2026/0001</code> or <code>--deal=12</code></span>
                             </div>
 
                             <!-- Payload Preview -->
@@ -2137,7 +2137,7 @@
                                 <h5 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Dispatched JSON Payload Structure</h5>
                                 <div class="bg-slate-900 text-slate-200 p-4 rounded-xl text-xs font-mono overflow-x-auto">
 <pre>{
-  <span class="text-purple-400">"job_number"</span>: <span class="text-yellow-300">"LOOPS/2026/0001"</span>,
+  <span class="text-purple-400">"job_number"</span>: <span class="text-yellow-300">"CK/2026/0001"</span>,
   <span class="text-purple-400">"brand_name"</span>: <span class="text-emerald-300">"Brand Name"</span>
 }</pre>
                                 </div>

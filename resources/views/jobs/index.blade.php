@@ -3,6 +3,21 @@
 @section('header', 'Jobs')
 
 @section('content')
+    @if($errors->has('job_number'))
+        <div class="mb-4 bg-rose-50 border-l-4 border-rose-500 text-rose-800 p-4 rounded-r-xl shadow-xs flex items-center justify-between" role="alert">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-exclamation-circle text-rose-500 text-lg"></i>
+                <div>
+                    <strong class="font-bold">Validation Error:</strong>
+                    <span class="block sm:inline ml-1 text-sm">{{ $errors->first('job_number') }}</span>
+                </div>
+            </div>
+            <button type="button" onclick="this.closest('[role=alert]').remove()" class="text-rose-500 hover:text-rose-700 p-1 cursor-pointer">
+                <i class="fas fa-times text-sm"></i>
+            </button>
+        </div>
+    @endif
+
     <div class="bg-white rounded-lg shadow-md overflow-hidden" x-data="{ 
         columns: $persist(['job_id', 'deal_name', 'customer', 'stage', 'revenue', 'actions']).as('jobs_columns'),
         showPicker: false,
@@ -153,9 +168,19 @@
                             data-deal-title="{{ strtolower($job->title ?? '') }}"
                             data-customer="{{ strtolower($job->customer->name ?? '') }}">
                             <td x-show="isColumnVisible('job_id')" class="px-6 py-4 white-space-nowrap">
-                                <span class="px-2 py-1 text-xs font-semibold rounded-full bg-brand-purple text-white">
-                                    {{ $job->job_number }}
-                                </span>
+                                <div class="inline-flex items-center space-x-2">
+                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-brand-purple text-white">
+                                        {{ $job->job_number }}
+                                    </span>
+                                    @if(auth()->check() && auth()->user()->canEditJobNumber())
+                                        <button type="button"
+                                            onclick="openEditJobNumberModal({{ $job->id }}, @js($job->job_number), @js($job->title))"
+                                            title="Edit Job Number (IT Admin Only)"
+                                            class="text-gray-400 hover:text-brand-purple transition-colors p-1 rounded">
+                                            <i class="fas fa-pen text-xs"></i>
+                                        </button>
+                                    @endif
+                                </div>
                             </td>
                             <td x-show="isColumnVisible('deal_name')" class="px-6 py-4 white-space-nowrap">
                                 <div class="text-sm font-medium text-gray-900">{{ $job->title }}</div>
@@ -180,6 +205,14 @@
                             </td>
                             <td x-show="isColumnVisible('actions')" class="px-6 py-4 white-space-nowrap text-right text-sm font-medium">
                                 <div class="inline-flex items-center space-x-2">
+                                    @if(auth()->check() && auth()->user()->canEditJobNumber())
+                                        <button type="button"
+                                            onclick="openEditJobNumberModal({{ $job->id }}, @js($job->job_number), @js($job->title))"
+                                            title="Edit Job Number (IT Admin Only)"
+                                            class="px-2.5 py-1 bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white border border-amber-200 rounded-lg text-xs font-semibold transition-all inline-flex items-center">
+                                            <i class="fas fa-edit mr-1 text-[10px]"></i> Edit Job #
+                                        </button>
+                                    @endif
                                     <form action="{{ route('jobs.send-webhook', $job->id) }}" method="POST" class="inline">
                                         @csrf
                                         <button type="submit" title="Send Job Number & Brand Name to Workflow Webhook"
@@ -221,6 +254,52 @@
                          For now, I'll just link to deals index? Or maybe just text.
                          The prompt implies a separate tab for Jobs, so listing them is the priority.
                     -->
+
+    @if(auth()->check() && auth()->user()->canEditJobNumber())
+        <!-- Edit Job Number Modal (IT Admin Only) -->
+        <div id="editJobNumberModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+            <div class="relative top-20 mx-auto p-0 border w-full max-w-md shadow-xl rounded-xl bg-white overflow-hidden">
+                <div class="bg-brand-purple px-6 py-4 flex justify-between items-center">
+                    <div class="flex items-center space-x-2">
+                        <h3 class="text-lg font-bold text-white">Edit Job Number</h3>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-white/20 text-white">
+                            <i class="fas fa-shield-alt mr-1 text-[9px]"></i> IT Admin Only
+                        </span>
+                    </div>
+                    <button type="button" onclick="closeEditJobNumberModal()" class="text-white hover:text-gray-200">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <form id="editJobNumberForm" action="" method="POST" class="p-6 space-y-4">
+                    @csrf
+                    @method('PATCH')
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">Deal</p>
+                        <p id="editJobNumberDealTitle" class="text-sm font-semibold text-gray-800"></p>
+                    </div>
+                    <div>
+                        <label for="edit_job_number_input" class="block text-xs font-bold text-gray-700 uppercase mb-2">
+                            Job Number <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" name="job_number" id="edit_job_number_input" required
+                            placeholder="e.g. CK/2026/0001"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-purple focus:border-transparent outline-none font-mono font-bold text-gray-900">
+                    </div>
+                    <div class="flex justify-end space-x-3 pt-2">
+                        <button type="button" onclick="closeEditJobNumberModal()"
+                            class="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm font-bold rounded-lg hover:bg-gray-50 transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                            class="px-5 py-2 bg-brand-purple text-white text-sm font-bold rounded-lg hover:opacity-90 transition-opacity shadow-sm">
+                            Save Job Number
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
 
     @push('head')
         <style>
@@ -371,6 +450,26 @@
                     });
                 }
             });
+
+            function openEditJobNumberModal(dealId, currentJobNumber, dealTitle) {
+                const modal = document.getElementById('editJobNumberModal');
+                const form = document.getElementById('editJobNumberForm');
+                const input = document.getElementById('edit_job_number_input');
+                const titleEl = document.getElementById('editJobNumberDealTitle');
+                if (!modal || !form || !input) return;
+
+                form.action = `/jobs/${dealId}/job-number`;
+                input.value = currentJobNumber || '';
+                if (titleEl) titleEl.textContent = dealTitle || '';
+                modal.classList.remove('hidden');
+                input.focus();
+                input.select();
+            }
+
+            function closeEditJobNumberModal() {
+                const modal = document.getElementById('editJobNumberModal');
+                if (modal) modal.classList.add('hidden');
+            }
         </script>
     @endpush
 @endsection

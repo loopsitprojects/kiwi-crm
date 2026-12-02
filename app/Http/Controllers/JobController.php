@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Deal;
+use App\Traits\LogsActivity;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class JobController extends Controller
 {
+    use LogsActivity;
     public function index(Request $request)
     {
         $query = Deal::whereNotNull('job_number');
@@ -106,5 +109,46 @@ class JobController extends Controller
         }
 
         return back()->with('error', "Webhook dispatch failed: " . $result['message']);
+    }
+
+    /**
+     * Update a deal's job number (IT Admin only).
+     */
+    public function updateJobNumber(Request $request, Deal $deal)
+    {
+        $user = auth()->user();
+        if (!$user || !$user->canEditJobNumber()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $validated = $request->validate([
+            'job_number' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('deals', 'job_number')->ignore($deal->id),
+            ],
+        ]);
+
+        $newJobNumber = trim($validated['job_number']);
+        $oldJobNumber = $deal->job_number;
+
+        $deal->update([
+            'job_number' => $newJobNumber,
+        ]);
+
+        if ($deal->wasChanged('job_number')) {
+            $oldLabel = $oldJobNumber ?: 'none';
+            $this->logAction("Updated job number from {$oldLabel} to {$deal->job_number}", $deal);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => "Job number updated to {$deal->job_number}.",
+                'job_number' => $deal->job_number,
+            ]);
+        }
+
+        return back()->with('success', "Job number updated to {$deal->job_number}.");
     }
 }

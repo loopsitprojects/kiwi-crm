@@ -42,7 +42,7 @@ class DealSearchFilterTest extends TestCase
             'currency' => 'LKR',
             'pipeline' => 'Sales Pipeline',
             'stage' => 'Planned to Meet',
-            'job_number' => 'LOOPS/2026/0101',
+            'job_number' => 'CK/2026/0101',
             'close_date' => now()->toDateString(),
         ]);
 
@@ -56,7 +56,7 @@ class DealSearchFilterTest extends TestCase
             'currency' => 'LKR',
             'pipeline' => 'Sales Pipeline',
             'stage' => 'Planned to Meet',
-            'job_number' => 'LOOPS/2026/0202',
+            'job_number' => 'CK/2026/0202',
             'close_date' => now()->toDateString(),
         ]);
 
