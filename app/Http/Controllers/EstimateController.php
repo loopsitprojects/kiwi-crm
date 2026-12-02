@@ -376,8 +376,10 @@ class EstimateController extends Controller
 
         $isRestricted = !$user->hasAdminPrivileges();
 
-        // Define allowed statuses
-        $allowedStatuses = 'draft,approved,accepted,rejected,invoiced,ready_to_invoice';
+        // Define allowed statuses (only IT Admin can manually set status to invoiced)
+        $allowedStatuses = $user->isITAdmin()
+            ? 'draft,approved,accepted,rejected,invoiced,ready_to_invoice'
+            : 'draft,approved,accepted,rejected,ready_to_invoice';
 
         // If restricted, they can ONLY set status to ready_to_invoice
         if ($isRestricted && $request->status !== 'ready_to_invoice') {
