@@ -123,7 +123,7 @@
                                         class="w-full rounded-md border-gray-300 focus:border-brand-blue focus:ring-brand-blue sm:text-sm">
                                 </div>
                                 <div class="col-span-2">
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">VAT Number</label>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">TIN No</label>
                                     <input type="text" name="company_vat"
                                         value="{{ \App\Models\Setting::get('company_vat') }}"
                                         class="w-full rounded-md border-gray-300 focus:border-brand-blue focus:ring-brand-blue sm:text-sm">
