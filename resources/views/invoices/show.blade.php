@@ -150,7 +150,7 @@
                         <div class="flex"><span class="font-bold text-[13px] whitespace-nowrap mr-1">Address:</span> <span class="text-[13px]">{{ $invoice->customer->billing_address ?: $invoice->customer->address }}</span></div>
                     </div>
                     @php
-                        $purchaserPhone = trim($invoice->customer->telephone ?: ($invoice->customer->phone ?? ''));
+                        $purchaserPhone = trim($invoice->customer->telephone ?? '');
                     @endphp
                     @if(!empty($purchaserPhone) && $purchaserPhone !== '--')
                         <div class="mt-3 flex"><span class="font-bold text-[13px] whitespace-nowrap mr-1">Telephone No:</span> <span class="text-[13px]">{{ $purchaserPhone }}</span></div>
